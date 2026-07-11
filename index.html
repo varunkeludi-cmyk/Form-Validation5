@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Signup Form</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <form id="signupform">
+        <div class="field">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" placeholder="Enter your name">
+            <span class="error-message" id="name-error"></span>
+        </div>
+        <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="Enter your email">
+            <span class="error-message" id="email-error"></span>
+        </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter your password">
+            <span class="error-message" id="password-error"></span>
+        </div>
+        <div class="field">
+            <label for="confirmpassword">Confirm Password</label>
+            <input type="password" id="confirmpassword" name="confirmpassword" placeholder="Re-enter your password">
+            <span class="error-message" id="confirmpassword-error"></span>
+        </div>
+        <button type="submit">Create Account</button>
+        <p id="success-message" class="success-message" style="display:none;">Account created successfully!</p>     
+    </form>
+
+<script>
+    const form = document.querySelector("#signupform");
+    const successMsg = document.querySelector("#success-message");
+
+    const fields = {
+        name: {
+            input: document.querySelector("#name"),
+            error: document.querySelector("#name-error"),
+            validate: (value) => {
+                return value.trim().length >= 3
+                    ? ""
+                    : "Username must be at least 3 characters";
+            }
+        },
+        email: {
+            input: document.querySelector("#email"),
+            error: document.querySelector("#email-error"),
+            validate: (value) => {
+                const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return pattern.test(value.trim())
+                    ? ""
+                    : "Enter a valid email";
+            }
+        },
+        password: {
+            input: document.querySelector("#password"),
+            error: document.querySelector("#password-error"),
+            validate: (value) => {
+                return value.length >= 6
+                    ? ""
+                    : "Password must be at least 6 characters";
+            }
+        },
+        confirmpassword: {
+            input: document.querySelector("#confirmpassword"),
+            error: document.querySelector("#confirmpassword-error"),
+            validate: (value) => {
+                return value.trim() === fields.password.input.value
+                    ? ""
+                    : "Passwords do not match";
+            }
+        }
+    };
+
+    function validateField(key) {
+        const field = fields[key];
+        const message = field.validate(field.input.value);
+        field.error.textContent = message;
+        field.input.classList.remove("valid", "invalid");
+        field.input.classList.add(!message ? "valid" : "invalid");
+        return message === "";
+    }
+
+    Object.keys(fields).forEach((key) => {
+        const field = fields[key];
+        field.input.addEventListener("input", () => {
+            validateField(key);
+        });
+    });
+
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const results = Object.keys(fields).map((key) => validateField(key));
+        const allValid = results.every((result) => result);
+
+        if (allValid) {
+            successMsg.style.display = "block";
+            form.reset();
+            Object.keys(fields).forEach((key) => {
+                const field = fields[key];
+                field.input.classList.remove("valid", "invalid");
+                field.error.textContent = "";
+            });
+            setTimeout(() => {
+                successMsg.style.display = "none";
+            }, 3000);
+        } else {
+            successMsg.style.display = "none";
+        }
+    });
+</script>
+</body>
+</html>
